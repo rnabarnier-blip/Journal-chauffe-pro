@@ -2,13 +2,13 @@
  "id": "./?app=chauffes-pro",
  "name": "Chauffes Pro",
  "short_name": "Chauffes Pro",
- "description": "Version d'essai du Journal de chauffes : seuils et capteurs, bilan, comparaison des saisons, traçabilité, français / espagnol.",
+ "description": "Version d'essai du Journal de pépinière : du greffage au triage, plus le module Production (lots, parcelles, commandes, planification).",
  "lang": "fr",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
- "background_color": "#f3efef",
- "theme_color": "#7a2e3e",
+ "background_color": "#f6f3ec",
+ "theme_color": "#4a4278",
  "icons": [
   {
    "src": "icon-192.png",
