@@ -405,6 +405,17 @@ input::-webkit-date-and-time-value{text-align:left}
 .planrow{display:grid;grid-template-columns:1fr 90px auto;gap:8px;align-items:center;font-size:14px}
 .homebtns+.prodbtn{margin-top:2px}
 .remind{margin-top:6px;font-size:14px;font-weight:600;color:var(--warn);background:var(--warn-soft);border-radius:8px;padding:5px 9px}
+.emp{display:grid;gap:6px}
+.emprow,.empfill{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.emprow input,.empfill input{flex:0 0 64px;width:64px;min-width:0;text-align:center}
+.emprow span,.empfill span{font-size:14px;color:var(--muted)}
+.emprow .empx{min-height:40px;padding:4px 12px}
+.empfill{margin-top:8px}
+.planbox{overflow-x:auto;background:var(--surface);border-radius:10px;max-width:760px}
+.planleg{display:grid;gap:6px}
+.planleg>div{display:grid;grid-template-columns:auto auto 1fr;gap:8px;align-items:center;font-size:14px}
+.planleg i{display:inline-block;width:16px;height:16px;border-radius:4px}
+.planleg span{color:var(--muted)}
 </style>
 </head>
 <body>
@@ -425,7 +436,7 @@ input::-webkit-date-and-time-value{text-align:left}
    Chaque note = une « entrée » avec id unique, auteur, majLe et
    éventuellement supprime:true (pour que les suppressions se partagent).
    ==================================================================== */
-const APP_VERSION = '3.24.0';
+const APP_VERSION = '3.25.0';
 const appVer = () => APP_VERSION;
 const APP_NAME = 'Chauffes Pro';
 const EXPORT_FORMAT = 'chauffes-pro';
@@ -2373,6 +2384,7 @@ function tabPlantation(ch, body){
       <div class="list" id="pl-list"></div>
       <div class="card" style="gap:8px;background:var(--sunk)"><span class="lab">${esc(L("Lot qui n'est pas dans la liste",'Lote que no está en la lista'))}</span><div class="two"><div class="field"><label for="pl-nl">${esc(L('N° du lot','N° de lote'))}</label><input id="pl-nl" type="text" inputmode="numeric"></div><div class="field"><button class="ghost" type="button" id="pl-add">${esc(L('+ Saisir','+ Ingresar'))}</button></div></div></div>
     </div>
+    ${plPlanCardHTML(ch)}
     <h3 class="secttl">${esc(L('Journal des interventions','Diario de las intervenciones'))}</h3>
     <div class="card" style="gap:12px" id="pl-day">
       <div class="pldate"><button class="ghost" type="button" id="pl-prev" aria-label="${esc(L('Jour précédent','Día anterior'))}">‹</button><input id="pl-d" type="date" value="${esc(D)}"><button class="ghost" type="button" id="pl-next" aria-label="${esc(L('Jour suivant','Día siguiente'))}">›</button></div>
@@ -2385,7 +2397,7 @@ function tabPlantation(ch, body){
     </div>
     ${phytoCardHTML(ch,0,{P:true,date:D})}
     ${allDates.length?`<details class="gsec"${S.plHist?' open':''} id="pl-hist"><summary>${esc(L('Historique de toutes les interventions','Historial de todas las intervenciones'))} (${ops.length+plPhytos(ch).length})</summary><div class="gsecb">${allDates.map(d=>`<button type="button" class="item plhd" data-d="${d}"><div class="hhead"><span class="d">${esc(dayLabel({debut:d},1))} ${esc(d.slice(0,4))}</span><span class="mono">${ops.filter(e=>e.date===d).length+plPhytos(ch).filter(e=>e.date===d).length}</span></div><div class="rem">${esc(ops.filter(e=>e.date===d).map(plOpLine).concat(plPhytos(ch).filter(e=>e.date===d).map(e=>'🧪 '+phytoLine(e))).join(' · '))}</div></button>`).join('')}</div></details>`:''}`;
-  bindSteps(ch,'plant');
+  bindSteps(ch,'plant'); bindPlan(ch);
   // --- lots
   const el=$('pl-list'); const all=lots.map(l=>({lot:String(l.lot), variete:l.variete, pg:l.pg, qte:l.qte}));
   if(ed && !all.some(l=>l.lot===String(ed.lot))) all.push({lot:String(ed.lot)});
@@ -2400,7 +2412,13 @@ function tabPlantation(ch, body){
         <div class="field"><label for="ple-nb">${esc(L('Plants plantés','Plantas plantadas'))}</label><input id="ple-nb" class="num" type="text" inputmode="numeric" value="${e&&e.nb!=null?esc(String(e.nb)):''}" placeholder="N°"></div></div>
         <div class="field"><span class="lab">${esc(L('Palox plantés par jour','Palox plantados por día'))} <span class="hint">${esc(L('(facult.)','(opc.)'))}</span></span><div id="ple-pxj" class="pxj"></div><div class="sumbox" id="ple-pxs"></div><span class="ex">${esc(L("Une ligne par jour, de la date de plantation jusqu'à « Fini le ».","Una línea por día, desde la fecha de plantación hasta « Terminado el »."))}</span></div>
         <div class="field"><span class="lab">${esc(L('Lot entièrement planté ?','¿Lote plantado por completo?'))}</span><div class="seg" id="ple-fini" data-v="${e&&e.fini===false?'0':'1'}"><button type="button" data-v="1" aria-pressed="${!(e&&e.fini===false)}">${esc(L('Oui','Sí'))}</button><button type="button" data-v="0" aria-pressed="${!!(e&&e.fini===false)}">${esc(L('Non, il en reste','No, falta'))}</button></div><span class="ex">${esc(L("« Oui » : le lot sort de l'acclimatation à la date de fin. « Non » : il y reste avec les palox pas encore plantés.","« Sí »: el lote sale de la aclimatación en la fecha de fin. « No »: se queda con los palox aún no plantados."))}</span></div>
-        <div class="field"><label for="ple-p">${esc(L('Parcelle','Parcela'))}</label><input id="ple-p" type="text" list="pl-parcs" value="${esc(e?e.cible||'':last.cible||'')}" placeholder="${esc(L('Ex. : Parcelle du bas, rangs 1 à 12','Ej.: Parcela de abajo, hileras 1 a 12'))}"></div>
+        <div class="field"><label for="ple-p">${esc(L('Parcelle','Parcela'))}</label><input id="ple-p" type="text" list="pl-parcs" value="${esc(e?e.cible||'':last.cible||'')}" placeholder="${esc(L('Ex. : Parcelle du bas','Ej.: Parcela de abajo'))}"></div>
+        <div class="field"><span class="lab">${esc(L('Emplacement dans la parcelle','Ubicación en la parcela'))} <span class="hint">${esc(L('(facult. – sert au plan)','(opc. – sirve para el plano)'))}</span></span>
+          <div id="ple-emp" class="emp"></div>
+          <div class="row"><button class="ghost" type="button" id="ple-empadd">${esc(L('+ Un rang','+ Una hilera'))}</button></div>
+          <details class="mini"><summary>${esc(L("Remplir plusieurs rangs d'un coup","Llenar varias hileras de una vez"))}</summary><div class="empfill"><span>${esc(L('Rangs','Hileras'))}</span><input id="pef-r1" class="num" inputmode="numeric" placeholder="1"><span>${esc(L('à','a'))}</span><input id="pef-r2" class="num" inputmode="numeric" placeholder="4"><span>${esc(L('du m','del m'))}</span><input id="pef-m1" class="num" inputmode="decimal" placeholder="0"><span>${esc(L('au m','al m'))}</span><input id="pef-m2" class="num" inputmode="decimal" placeholder="100"><button class="ghost" type="button" id="pef-ok">${esc(L('Ajouter','Agregar'))}</button></div></details>
+          <div class="sumbox" id="ple-emps"></div>
+          <span class="ex">${esc(L("Ex. : rang 5, du mètre 0 au mètre 60. Compte toujours les mètres depuis le même bout des rangs.","Ej.: hilera 5, del metro 0 al metro 60. Cuenta siempre los metros desde el mismo extremo de las hileras."))}</span></div>
         <div class="field"><label for="ple-r">${esc(L('Remarques','Observaciones'))}</label><input id="ple-r" type="text" value="${esc(e?e.remarque||'':'')}" placeholder="${esc(L('Ex. : sol bien humide, plantation à la machine','Ej.: suelo bien húmedo, plantación a máquina'))}"></div>
         <div class="row"><button class="primary" type="button" id="ple-ok">${esc(L('Enregistrer','Guardar'))}</button><button class="ghost" type="button" id="ple-x">${esc(L('Annuler','Cancelar'))}</button></div>
         ${e?`<button class="ghost danger" type="button" id="ple-del">${esc(L('Effacer cette plantation','Borrar esta plantación'))}</button>`:''}
@@ -2416,18 +2434,32 @@ function tabPlantation(ch, body){
         drawPx(); ['ple-d','ple-df'].forEach(id=>$(id).addEventListener('change',drawPx));
         d._px=()=>{ const out={}; let bad=false; $('ple-pxj').querySelectorAll('input').forEach(i=>{ const t=i.value.trim(); if(!t) return; const v=num(t); if(v==null||v<0) bad=true; else out[i.dataset.d]=v; }); return bad?null:out; }; }
       { const fs=$('ple-fini'); fs.querySelectorAll('button').forEach(bt=>bt.onclick=()=>{ fs.dataset.v=bt.dataset.v; fs.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===bt)); }); }
+      { let emp=plEmp(e).map(x=>({r:x.r,de:x.de,a:x.a}));
+        const draw=()=>{ const box=$('ple-emp'); box.innerHTML=emp.length?emp.map((x,i)=>`<div class="emprow" data-i="${i}"><span>${esc(L('Rang','Hilera'))}</span><input class="num" data-k="r" inputmode="numeric" value="${x.r!=null?esc(String(x.r)):''}" placeholder="N°"><span>${esc(L('du m','del m'))}</span><input class="num" data-k="de" inputmode="decimal" value="${x.de!=null?esc(fmtN(x.de)):''}" placeholder="0"><span>${esc(L('au m','al m'))}</span><input class="num" data-k="a" inputmode="decimal" value="${x.a!=null?esc(fmtN(x.a)):''}" placeholder="60"><button class="ghost empx" type="button" aria-label="${esc(L('Retirer','Quitar'))}">✕</button></div>`).join(''):`<div class="hint">${esc(L('Aucun rang noté.','Ninguna hilera anotada.'))}</div>`;
+          box.querySelectorAll('.emprow').forEach(rw=>{ const i=Number(rw.dataset.i); rw.querySelectorAll('input').forEach(inp=>inp.addEventListener('input',()=>{ const v=num(inp.value); emp[i][inp.dataset.k]=inp.value.trim()===''?null:v; sum(); })); rw.querySelector('.empx').onclick=()=>{ emp.splice(i,1); draw(); }; }); sum(); };
+        const sum=()=>{ const ok=emp.filter(x=>x.r>0&&x.a>x.de); const len=ok.reduce((t,x)=>t+(x.a-x.de),0); const parc=$('ple-p').value.trim()||L('Sans parcelle','Sin parcela');
+          const others=plLots(ch).filter(o=>o.id!==(e&&e.id)&&String(o.lot)!==String(l.lot)&&(o.cible||L('Sans parcelle','Sin parcela'))===parc); const ov=new Set();
+          ok.forEach(x=>others.forEach(o=>plEmp(o).forEach(y=>{ if(Number(y.r)===Number(x.r)&&y.de<x.a&&x.de<y.a) ov.add(o.lot); })));
+          $('ple-emps').innerHTML=ok.length?esc(plural(ok.length,'rang','rangs','hilera','hileras')+' · '+fmtN(Math.round(len*10)/10)+' m')+(ov.size?' · <b style="color:var(--bad)">⚠ '+esc(L('chevauche le lot ','se superpone con el lote ')+[...ov].join(', '))+'</b>':''):''; };
+        $('ple-empadd').onclick=()=>{ const last=emp[emp.length-1]; emp.push(last?{r:(Number(last.r)||0)+1,de:last.de,a:last.a}:{r:null,de:0,a:null}); draw(); const ins=$('ple-emp').querySelectorAll('.emprow:last-child input'); if(ins[0]) ins[0].focus(); };
+        $('pef-ok').onclick=()=>{ const r1=Math.round(num($('pef-r1').value)||0), r2=Math.round(num($('pef-r2').value)||r1), m1=num($('pef-m1').value)||0, m2=num($('pef-m2').value);
+          if(!(r1>0)||!(m2>m1)||r2<r1||r2-r1>200){ $('ple-emps').innerHTML='<span style="color:var(--bad)">'+esc(L('Indique les rangs (ex. 1 à 4) et les mètres (ex. 0 à 100).','Indica las hileras (ej. 1 a 4) y los metros (ej. 0 a 100).'))+'</span>'; return; }
+          for(let r=r1;r<=r2;r++) emp.push({r,de:m1,a:m2}); draw(); };
+        $('ple-p').addEventListener('input',sum); draw();
+        d._emp=()=>{ const bad=emp.some(x=>(x.r!=null||x.a!=null)&&!(x.r>0&&x.de!=null&&x.de>=0&&x.a>x.de)); if(bad) return null; return emp.filter(x=>x.r>0&&x.a>x.de).map(x=>({r:Math.round(x.r),de:x.de,a:x.a})).sort((p,q)=>p.r-q.r||p.de-q.de); }; }
       $('ple-x').onclick=()=>{ S.plEdit=null; renderChauffe(); };
       $('ple-ok').onclick=async()=>{ const date=$('ple-d').value, nbs=$('ple-nb').value.trim(), nb=num(nbs);
         if(!date){ $('ple-st').textContent=L('Indique la date de plantation.','Indica la fecha de plantación.'); $('ple-st').className='status err'; return; }
         const dateFin=$('ple-df').value&&$('ple-df').value!==date?$('ple-df').value:''; if(dateFin&&dateFin<date){ $('ple-st').textContent=L('La date de fin est avant la date de début.','La fecha de fin es antes de la fecha de inicio.'); $('ple-st').className='status err'; return; }
         if(nbs&&(nb==null||nb<0)){ $('ple-st').textContent=L('Nombre de plants illisible.','Número de plantas ilegible.'); $('ple-st').className='status err'; return; }
+        const emp=d._emp(); if(!emp){ $('ple-st').textContent=L("Emplacement incomplet : pour chaque rang, mets le n° de rang et les mètres (le mètre de fin plus grand que celui du début).","Ubicación incompleta: para cada hilera, pon el n° de hilera y los metros (el metro final mayor que el inicial)."); $('ple-st').className='status err'; return; }
         const pxJours=d._px(); if(!pxJours){ $('ple-st').textContent=L('Nombre de palox illisible : tape par exemple 3 ou 2,5.','Número de palox ilegible: escribe por ejemplo 3 o 2,5.'); $('ple-st').className='status err'; return; }
-        const ent=Object.assign({}, e||{id:'plantlot:'+ch.id+':'+l.lot, type:'plantlot', chauffeId:ch.id, lot:l.lot, creeLe:nowIso()}, {date, dateFin, dateH:hVal('ple-d'), dateFinH:dateFin?hVal('ple-df'):'', pxJours, fini:$('ple-fini').dataset.v!=='0', nb:nb, cible:$('ple-p').value.trim(), remarque:$('ple-r').value.trim(), variete:l.variete||'', pg:l.pg||'', auteurId:S.me.id, auteurNom:S.me.nom}); delete ent.supprime;
+        const ent=Object.assign({}, e||{id:'plantlot:'+ch.id+':'+l.lot, type:'plantlot', chauffeId:ch.id, lot:l.lot, creeLe:nowIso()}, {date, dateFin, dateH:hVal('ple-d'), dateFinH:dateFin?hVal('ple-df'):'', pxJours, emp, fini:$('ple-fini').dataset.v!=='0', nb:nb, cible:$('ple-p').value.trim(), remarque:$('ple-r').value.trim(), variete:l.variete||'', pg:l.pg||'', auteurId:S.me.id, auteurNom:S.me.nom}); delete ent.supprime;
         S.plLast={date, cible:ent.cible}; await saveEntry(ent); S.plEdit=null; toast(L('Plantation du lot ','Plantación del lote ')+l.lot+L(' enregistrée.',' guardada.')); renderChauffe(); };
       if($('ple-del')){ let c=false; $('ple-del').onclick=async()=>{ if(!c){ c=true; $('ple-del').textContent=L('Toucher encore pour effacer','Tocar otra vez para borrar'); return; } await removeEntry(e); S.plEdit=null; toast(L('Plantation effacée.','Plantación borrada.')); renderChauffe(); }; }
       setTimeout(()=>{ d.scrollIntoView({block:'center'}); },30);
       return; }
-    d.innerHTML=head+(e?`<div class="rem">🌾 ${esc([dRangeTxt(e.date,e.dateFin,L('Planté le ','Plantado el '),L('Planté du ','Plantado del '),e.dateH,e.dateFinH)+(e.fini===false?' ('+L('en cours','en curso')+')':''), e.nb!=null?fmtN(e.nb)+' '+L('plants','plantas'):'', plPxTxt(e), e.cible].filter(Boolean).join(' · '))}</div>${plPxReste(ch,l.lot)>0?`<div class="hint plrest">${esc(L('Reste à planter : ','Falta plantar: ')+fmtN(plPxReste(ch,l.lot))+' palox')}</div>`:''}${e.remarque?`<div class="hint">${esc(e.remarque)}</div>`:''}<div class="who">${esc(authorName(e))}</div>`:`<div class="rem">${esc(L('Pas encore planté.','Todavía no plantado.')+(plPxDispo(ch,l.lot)?' · '+fmtN(plPxDispo(ch,l.lot))+' '+L('palox à planter','palox por plantar'):''))}</div>`);
+    d.innerHTML=head+(e?`<div class="rem">🌾 ${esc([dRangeTxt(e.date,e.dateFin,L('Planté le ','Plantado el '),L('Planté du ','Plantado del '),e.dateH,e.dateFinH)+(e.fini===false?' ('+L('en cours','en curso')+')':''), plEmp(e).length?(()=>{ const rs=[...new Set(plEmp(e).map(x=>x.r))].sort((a,b)=>a-b); return (rs.length>1?L('rangs ','hileras ')+rs[0]+'–'+rs[rs.length-1]:L('rang ','hilera ')+rs[0]); })():'', e.nb!=null?fmtN(e.nb)+' '+L('plants','plantas'):'', plPxTxt(e), e.cible].filter(Boolean).join(' · '))}</div>${plPxReste(ch,l.lot)>0?`<div class="hint plrest">${esc(L('Reste à planter : ','Falta plantar: ')+fmtN(plPxReste(ch,l.lot))+' palox')}</div>`:''}${e.remarque?`<div class="hint">${esc(e.remarque)}</div>`:''}<div class="who">${esc(authorName(e))}</div>`:`<div class="rem">${esc(L('Pas encore planté.','Todavía no plantado.')+(plPxDispo(ch,l.lot)?' · '+fmtN(plPxDispo(ch,l.lot))+' '+L('palox à planter','palox por plantar'):''))}</div>`);
     const b=document.createElement('button'); b.type='button'; b.className='ghost'; b.textContent=e?L('Modifier','Modificar'):L('Noter la plantation','Anotar la plantación'); b.onclick=()=>{ S.plEdit={chId:ch.id, lot:l.lot}; renderChauffe(); };
     d.appendChild(b); el.appendChild(d); });
   $('pl-add').onclick=()=>{ const lot=$('pl-nl').value.trim(); if(!lot){ $('pl-nl').focus(); return; } S.plEdit={chId:ch.id, lot}; renderChauffe(); };
@@ -2487,11 +2519,52 @@ function tabPlantation(ch, body){
     oEl.appendChild(d); });
   bindPhyto(ch,0,{P:true,date:D});
 }
+/* ----- Plan de plantation : chaque lot occupe des morceaux de rangs (rang n°, du mètre … au mètre …) dans une parcelle ----- */
+const PLAN_COLORS=['#4a4278','#2e7a2c','#a42a45','#b9862a','#2f6fc0','#0f8a8a','#8a4fb0','#c2602b','#5b7d1e','#7a5c3a','#d0533f','#3d8fb0','#6b6b6b','#b04f7a'];
+const plEmp=e=>(e&&Array.isArray(e.emp)?e.emp:[]).filter(x=>x&&x.r>0&&x.a>x.de);
+const plPlanParcs=ch=>[...new Set(plLots(ch).filter(e=>plEmp(e).length).map(e=>e.cible||L('Sans parcelle','Sin parcela')))].sort();
+function plPlanSegs(ch,parc){ const lots=ch.lots||[]; const out=[];
+  plLots(ch).forEach(e=>{ if((e.cible||L('Sans parcelle','Sin parcela'))!==parc) return; const em=plEmp(e); const tot=em.reduce((x,s)=>x+(s.a-s.de),0); const l=lots.find(x=>String(x.lot)===String(e.lot))||{};
+    em.forEach(sg=>out.push({e, lot:String(e.lot), variete:l.variete||e.variete||'', pg:l.pg||e.pg||'', r:Number(sg.r), de:Number(sg.de), a:Number(sg.a), pl:e.nb&&tot?e.nb*(sg.a-sg.de)/tot:null})); });
+  out.forEach(x=>{ x.over=out.filter(y=>y!==x&&y.lot!==x.lot&&y.r===x.r&&y.de<x.a&&x.de<y.a).map(y=>y.lot); });
+  return out; }
+const planKey=(x,mode)=>mode==='pg'?(x.pg||'?'):mode==='lot'?(L('Lot ','Lote ')+x.lot):(x.variete||'?');
+function planColors(segs,mode){ const ks=[...new Set(segs.map(x=>planKey(x,mode)))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})); const m={}; ks.forEach((k,i)=>m[k]=PLAN_COLORS[i%PLAN_COLORS.length]); return m; }
+function plPlanSVG(ch,parc,mode,print,sel){ const segs=plPlanSegs(ch,parc); if(!segs.length) return '';
+  const C=chartInk(print), col=planColors(segs,mode); const R=Math.max(...segs.map(x=>x.r)); const raw=Math.max(...segs.map(x=>x.a)); const step=raw<=30?5:raw<=60?10:raw<=150?25:raw<=300?50:100; const Lm=Math.ceil(raw/step)*step;
+  const W=420, ml=28, mr=8, mt=20, rh=R>40?12:R>20?16:22, gap=4, H=mt+R*(rh+gap)+6, pw=W-ml-mr; const X=m=>ml+m/Lm*pw; const mono='font-family="ui-monospace,Menlo,monospace"';
+  let g=`<rect width="${W}" height="${H}" fill="${print?'#fff':'none'}"></rect>`;
+  for(let m=0;m<=Lm;m+=step) g+=`<line x1="${X(m)}" x2="${X(m)}" y1="${mt-4}" y2="${H-4}" stroke="${C.grid}" stroke-width="0.7"></line><text x="${X(m)}" y="${mt-8}" text-anchor="middle" font-size="11" fill="${C.text}" ${mono}>${m}${m===Lm?' m':''}</text>`;
+  for(let r=1;r<=R;r++){ const y=mt+(r-1)*(rh+gap); g+=`<rect x="${ml}" y="${y}" width="${pw}" height="${rh}" rx="3" fill="${C.grid}" opacity=".35"></rect><text x="${ml-6}" y="${y+rh-4}" text-anchor="end" font-size="11" fill="${C.text}" ${mono}>${r}</text>`; }
+  segs.forEach(x=>{ const y=mt+(x.r-1)*(rh+gap), x0=X(x.de), w=Math.max(2,X(x.a)-X(x.de)); const on=sel&&sel===x.lot;
+    g+=`<g data-plot="${esc(x.lot)}" style="cursor:pointer"><rect x="${x0}" y="${y}" width="${w}" height="${rh}" rx="3" fill="${col[planKey(x,mode)]}" ${x.over.length?`stroke="${C.bad}" stroke-width="2.2"`:on?`stroke="${C.strong}" stroke-width="2"`:''} opacity="${sel&&!on?0.45:1}"><title>${esc(L('Lot ','Lote ')+x.lot+' · '+[x.variete,x.pg].filter(Boolean).join(' / ')+' · '+L('rang ','hilera ')+x.r+' · '+fmtN(x.de)+'–'+fmtN(x.a)+' m'+(x.over.length?' · ⚠ '+L('chevauche ','se superpone con ')+x.over.join(', '):''))}</title></rect>${w>=24?`<text x="${x0+w/2}" y="${y+rh-4}" text-anchor="middle" font-size="${rh>20?12:rh>14?10.5:9}" font-weight="700" fill="#fff" ${mono} pointer-events="none">${esc(w>=40?x.lot:x.lot.slice(0,3))}</text>`:''}</g>`; });
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;width:100%;height:auto" role="img" aria-label="${esc(L('Plan de la parcelle ','Plano de la parcela ')+parc)}">${g}</svg>`; }
+function plPlanLegendHTML(ch,parc,mode){ const segs=plPlanSegs(ch,parc); const col=planColors(segs,mode); const m={};
+  segs.forEach(x=>{ const k=planKey(x,mode); const o=m[k]=m[k]||{k,lots:new Set(),len:0,pl:0,plKnown:true}; o.lots.add(x.lot); o.len+=x.a-x.de; if(x.pl!=null) o.pl+=x.pl; else o.plKnown=false; });
+  const ov=[...new Set(segs.filter(x=>x.over.length).map(x=>x.lot))];
+  return `<div class="planleg">${Object.values(m).sort((a,b)=>a.k.localeCompare(b.k,undefined,{numeric:true})).map(o=>`<div><i style="background:${col[o.k]}"></i><b>${esc(o.k)}</b><span>${esc((mode==='lot'?'':plural(o.lots.size,'lot','lots','lote','lotes')+' · ')+fmtN(Math.round(o.len))+' m'+(o.pl&&o.plKnown?' · ≈ '+fmtN(Math.round(o.pl))+' '+L('plants','plantas'):''))}</span></div>`).join('')}</div>
+    ${ov.length?`<div class="alertbox"><span>⚠ ${esc(L('Emplacements qui se chevauchent (bord rouge) : lots ','Ubicaciones que se superponen (borde rojo): lotes ')+ov.join(', ')+L('. Vérifie les rangs et les mètres.','. Revisa las hileras y los metros.'))}</span></div>`:''}`; }
+function plPlanCardHTML(ch){ const parcs=plPlanParcs(ch); const nLots=plLots(ch).length;
+  if(!nLots) return '';
+  S.planParc=parcs.includes(S.planParc)?S.planParc:parcs[0]; const mode=S.planMode||'variete'; const parc=S.planParc;
+  const inner=!parcs.length?`<p class="note">${esc(L("Pour voir le plan, ajoute l'emplacement de chaque lot (rang, du mètre … au mètre …) quand tu notes sa plantation : touche « Modifier » sur un lot planté.","Para ver el plano, agrega la ubicación de cada lote (hilera, del metro … al metro …) al anotar su plantación: toca « Modificar » en un lote plantado."))}</p>`
+    :`${parcs.length>1?`<div class="seg" id="pp-parc">${parcs.map(p=>`<button type="button" data-v="${esc(p)}" aria-pressed="${p===parc}">${esc(p)}</button>`).join('')}</div>`:`<div class="lab">${esc(parc)}</div>`}
+      <div class="seg" id="pp-mode">${[['variete',L('Variété','Variedad')],['pg',L('Porte-greffe','Portainjerto')],['lot',L('Lot','Lote')]].map(([k,t])=>`<button type="button" data-v="${k}" aria-pressed="${mode===k}">${esc(t)}</button>`).join('')}</div>
+      <div class="planbox">${plPlanSVG(ch,parc,mode,false,S.planSel)}</div>
+      <p class="hint">${esc(L('Chaque bande est un rang (n° à gauche), les mètres sont en haut. Touche un lot pour le voir.','Cada banda es una hilera (n° a la izquierda), los metros arriba. Toca un lote para verlo.'))}</p>
+      ${(()=>{ const x=S.planSel&&plPlanSegs(ch,parc).filter(y=>y.lot===S.planSel); if(!x||!x.length) return ''; const e=x[0].e; return `<div class="sumbox">${esc(L('Lot ','Lote ')+S.planSel+' · '+[x[0].variete,x[0].pg].filter(Boolean).join(' / ')+' · '+dRangeTxt(e.date,e.dateFin,L('planté le ','plantado el '),L('planté du ','plantado del '))+(e.nb?' · '+fmtN(e.nb)+' '+L('plants','plantas'):''))}<br>${esc(x.map(y=>L('rang ','hilera ')+y.r+' : '+fmtN(y.de)+'–'+fmtN(y.a)+' m').join(' · '))}</div>`; })()}
+      ${plPlanLegendHTML(ch,parc,mode)}`;
+  return fold('plplan', esc(L('Plan de plantation','Plano de plantación')), parcs.length?plural(parcs.length,'parcelle','parcelles','parcela','parcelas'):'', `<div class="card" style="gap:10px">${inner}</div>`, !!parcs.length); }
+function bindPlan(ch){ const sp=$('pp-parc'), sm=$('pp-mode'); const keep=()=>{ const y=window.scrollY; renderChauffe(); window.scrollTo({top:y}); };
+  if(sp) sp.querySelectorAll('button').forEach(b=>b.onclick=()=>{ S.planParc=b.dataset.v; S.planSel=null; keep(); });
+  if(sm) sm.querySelectorAll('button').forEach(b=>b.onclick=()=>{ S.planMode=b.dataset.v; keep(); });
+  document.querySelectorAll('.planbox [data-plot]').forEach(g=>g.addEventListener('click',()=>{ S.planSel=S.planSel===g.dataset.plot?null:g.dataset.plot; keep(); })); }
 function plantRegistreHTML(ch){
   const pl=plLots(ch).slice().sort((a,b)=>(a.date||'').localeCompare(b.date||'')||String(a.lot).localeCompare(String(b.lot),undefined,{numeric:true})); const ops=plOps(ch);
   if(!pl.length&&!ops.length&&!plStepEnts(ch).length) return '';
   return `<section><h3>${esc(L('Plantation en pépinière','Plantación en vivero'))}</h3>${plStepsRegistreHTML(ch)}${pl.length?'<p class="small" style="margin:10px 0 4px"><b>'+esc(L('Plantation des lots','Plantación de los lotes'))+'</b></p>':''}
     ${pl.length?`<div class="scrollx"><table><thead><tr><th>${esc(L('Lot','Lote'))}</th><th>${esc(L('Variété','Variedad'))}</th><th>${esc(L('Porte-greffe','Portainjerto'))}</th><th>${esc(L('Date','Fecha'))}</th><th>${esc(L('Parcelle','Parcela'))}</th><th>${esc(L('Plants plantés','Plantas plantadas'))}</th><th>${esc(L('Palox plantés','Palox plantados'))}</th><th>${esc(L('Remarques','Observaciones'))}</th><th>${esc(L('Par','Por'))}</th></tr></thead><tbody>${pl.map(e=>`<tr><td>${esc(e.lot)}</td><td>${esc(e.variete||'')}</td><td>${esc(e.pg||'')}</td><td>${esc(dRange(e.date,e.dateFin,e.dateH,e.dateFinH))}</td><td>${esc(e.cible||'')}</td><td>${e.nb!=null?esc(fmtN(e.nb)):''}</td><td>${esc(plPxTxt(e))}</td><td>${esc(e.remarque||'')}</td><td>${esc(authorName(e))}</td></tr>`).join('')}</tbody></table></div>`:''}
+    ${plPlanParcs(ch).map(pc=>`<p class="small" style="margin:12px 0 4px"><b>${esc(L('Plan de plantation – ','Plano de plantación – ')+pc)}</b></p><div class="fig">${plPlanSVG(ch,pc,'variete',true)}</div>${plPlanLegendHTML(ch,pc,'variete')}`).join('')}
     ${ops.length?`<p class="small" style="margin:10px 0 4px"><b>${esc(L('Interventions sur les parcelles','Intervenciones en las parcelas'))}</b> ${esc(L('(les traitements phytosanitaires sont dans la partie 3)','(los tratamientos fitosanitarios están en la parte 3)'))}</p><div class="scrollx"><table><thead><tr><th>${esc(L('Date','Fecha'))}</th><th>${esc(L('Heure','Hora'))}</th><th>${esc(L('Intervention','Intervención'))}</th><th>${esc(L('Détail','Detalle'))}</th><th>${esc(L('Parcelle / lots','Parcela / lotes'))}</th><th>${esc(L('Remarques','Observaciones'))}</th><th>${esc(L('Par','Por'))}</th></tr></thead><tbody>${ops.map(e=>`<tr><td>${esc(isoFr(e.date))}</td><td>${esc(e.heure?fmtH(e.heure):'')}</td><td>${esc(plKindLabel(e.kind))}</td><td>${esc(plDetail(e))}</td><td>${esc(e.cible||'')}</td><td>${esc(e.remarque||'')}</td><td>${esc(authorName(e))}</td></tr>`).join('')}</tbody></table></div>`:''}
   </section>`;
 }
