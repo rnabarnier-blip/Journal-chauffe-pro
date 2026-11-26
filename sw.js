@@ -1,5 +1,5 @@
 // Chauffes Pro — service worker : l'app fonctionne hors ligne.
-const VERSION='chauffes-pro-v3.25.0';
+const VERSION='chauffes-pro-v3.31.0';
 const SHELL=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon-512-maskable.png','./apple-touch-icon.png'];
 self.addEventListener('install',e=>{ e.waitUntil(caches.open(VERSION).then(c=>c.addAll(SHELL.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())); });
 self.addEventListener('activate',e=>{ e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>(k.startsWith('chauffes-pro-v')||k.startsWith('chauffespro-v'))&&k!==VERSION).map(k=>caches.delete(k)))).then(()=>self.clients.claim())); });

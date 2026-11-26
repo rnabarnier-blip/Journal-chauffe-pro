@@ -2,7 +2,7 @@
  "id": "./?app=chauffes-pro",
  "name": "Chauffes Pro",
  "short_name": "Chauffes Pro",
- "description": "Version d'essai du Journal de pépinière : du greffage au triage, plus le module Production (lots, parcelles, commandes, planification).",
+ "description": "Version d'essai du Journal de pépinière : du greffage au tri final, avec arrachage, stock, incidents et bilan de saison.",
  "lang": "fr",
  "start_url": "./",
  "scope": "./",

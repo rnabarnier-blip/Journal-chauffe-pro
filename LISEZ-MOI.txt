@@ -1,59 +1,33 @@
-CHAUFFES PRO — version d'essai du Journal de chauffes
-====================================================
+CHAUFFES PRO 3.31 — version d'essai du Journal de pépinière
+===========================================================
 
-C'est une app SÉPARÉE. Elle ne touche pas à ton Journal de chauffes :
-- ses notes sont rangées ailleurs sur le téléphone (même adresse github.io, mais stockage différent) ;
-- pas de partage automatique avec l'équipe (pour ne pas mélanger les essais avec les vraies notes) ;
-- son fichier de partage est refusé par l'app d'origine, donc impossible de l'importer là-bas par erreur ;
-- icône bordeaux, nom « Chauffes Pro » : impossible de confondre les deux.
+C'est une app SÉPARÉE du Journal de pépinière :
+- ses notes sont rangées ailleurs sur l'appareil, pas de partage automatique avec l'équipe ;
+- icône bordeaux, nom « Chauffes Pro ».
+Elle reprend tout le Journal 2.89, plus les essais ci-dessous.
 
-NOUVEAUTÉS
-1. Seuils d'alerte (Infos → Modifier) : minimum / maximum dans les palox, variation max. d'un jour à l'autre,
-   montée en température (pas d'alerte de température avant la fin de la montée), seuils d'humidité
-   (palox min/max, pièce min), rappel si pas de relevé depuis X heures. Alertes à la saisie, sur la courbe (lignes rouges) et dans le suivi.
-2. Chaque relevé : température, humidité (%) et oxygène O₂ (%) dans la pièce ET dans le palox,
-   avec une courbe de l'humidité, une courbe de l'oxygène, et une vue d'ensemble qui montre les trois
-   en même temps (Suivi et registre PDF). Dans chaque graphique, tu choisis les courbes à afficher
-   (palox / pièce) et tu peux les superposer. Le PDF reprend les courbes choisies.
-8. Traitements phytosanitaires (Saisie → carte « Traitements ») : produit, matière active, dose + unité,
-   méthode, cible, volume de bouillie. Repris dans le Suivi, l'onglet Infos, le registre PDF et l'export Excel.
-3. Import d'un enregistreur de température (Saisie → en bas) : fichier .csv ou .xlsx exporté depuis le capteur.
-   L'app trouve les colonnes date/heure, température, humidité, et range les mesures par jour.
-4. Onglet Bilan : à la sortie de chauffe, pour chaque lot, soit plants triés / plants bons,
-   soit directement le pourcentage de réussite. Réussite par porte-greffe, par variété,
-   et histogramme de la réussite par lot.
-5. Comparer les saisons (Accueil) : vue d'ensemble des chauffes, courbes de température superposées,
-   réussite par variété × porte-greffe d'une chauffe à l'autre.
-6. Registre de traçabilité (Suivi → Registre) : document imprimable / PDF avec la courbe des températures,
-   l'histogramme de réussite, les lots, les conditions jour par jour,
-   observations, intervenants et visa. Nom de la pépinière dans Réglages.
-7. Français / Español (Réglages, ou dès l'écran de bienvenue).
-9. PRODUCTION, du bois au client (Accueil → « Production ») :
-   - lots de production par saison (variété, clone, porte-greffe, clone PG, destination) ;
-   - une fiche par étape : bois & vignes mères, greffage, mise en palox (lien vers la chauffe), sortie de chauffe
-     (calcul automatique depuis le Bilan), endurcissement, plantation, reprise, conduite, arrachage, tri, conditionnement ;
-   - heures de travail et coûts à chaque étape → coût par plant vendable ;
-   - rendement par étape (greffés → bons → plantés → repris → arrachés → vendables → vendus) ;
-   - « Créer les lots depuis une chauffe » : reprend les lots d'une chauffe en un geste ;
-   - parcelles (vignes mères, pépinière) avec analyses sanitaires, carte satellite, import de la localisation
-     (KML/KMZ de Google Earth, GeoJSON, GPX), point GPS, surface calculée, itinéraire, export KML / GeoJSON ;
-   - commandes et stock disponible par variété × porte-greffe ;
-   - planifier à rebours : combien greffer pour X plants vendables, d'après tes rendements ;
-   - fiche de traçabilité du lot en PDF.
+NOUVEAUTÉS À ESSAYER
+1. ⚠️ Incident (bouton en haut de la saison) : gel, grêle, chaleur, trop d'eau, panne, maladie,
+   ravageur, dégâts… avec le lieu, les lots ou les rangées touchés, ce qu'on a fait, les plants perdus,
+   « à suivre » ou « réglé ». Liste dans Suivi.
+2. 🗑 Corbeille (Suivi ou Infos) : tout ce qui a été supprimé ces 30 derniers jours se remet en un geste.
+3. Plantation → Travaux : 🔍 Comptage de reprise (plants comptés / morts → % de reprise) et
+   🐛 Observation sanitaire (problème, gravité), sur les rangées choisies sur le plan.
+4. Onglet « Arrachage & tri » :
+   - Arrachage : les rangées arrachées jour par jour sur le plan (en gris foncé une fois faites),
+     où vont les plants, et où en est chaque lot ;
+   - Tri final : par lot et par jour, bottes et vrac par choix, rebuts et leur cause ;
+     choix et taille des bottes réglables ; étiquettes à imprimer ;
+   - Stock : bottes entrées (depuis le tri), sorties (départ, replanté, perte, inventaire), reste.
+5. Onglet « Bilan » : des plants greffés aux plants vendables, par lot, variété, porte-greffe,
+   greffeur ou chauffe ; pertes des incidents ; prévision d'après la saison précédente.
+6. « Aujourd'hui » rappelle : eau du frigo à changer, reprise à compter, incidents à suivre,
+   lots arrachés pas encore triés.
+7. Nouvelle saison : peut reprendre de la précédente les vignes mères, les parcelles et leur plan,
+   les seuils et les réglages du tri.
+8. Greffage : n° de lot ou certificat des greffons et des porte-greffes (repris sur les étiquettes).
+9. Onglets : « Triage » devient « Tri chauffe » (juste après Chauffe) ; Frigo n'apparaît que s'il
+   sert (ou si on le coche dans Infos).
 
-MISE EN LIGNE (depuis l'iPad, comme la première fois)
-1. Décompresse le .zip dans Fichiers : un dossier « chauffes-pro » apparaît.
-2. Sur github.com : « + » → « New repository ». Nom : Journal-chauffe-pro (PAS journal-chauffes). Coche « Public ». Create.
-3. « uploading an existing file » → choisis TOUS les fichiers du dossier → « Commit changes ».
-4. Settings → Pages → Branch « main » → Save.
-5. Après 1 à 2 minutes : https://rnabarnier-blip.github.io/Journal-chauffe-pro/
-6. Ouvre l'adresse dans Safari → Partager → « Sur l'écran d'accueil ».
-
-ESSAYER AVEC TES VRAIES NOTES
-Dans le Journal de chauffes : « Partager mes notes » → Enregistrer dans Fichiers.
-Dans Chauffes Pro : « Importer » → choisis ce fichier. Ton Journal de chauffes n'est pas modifié.
-
-METTRE À JOUR L'APP (version 3.1.0)
-Dans le dépôt Journal-chauffe-pro sur GitHub : « Add file » → « Upload files » → choisis TOUS les fichiers
-du dossier (dont les nouveaux leaflet.js et leaflet.css, nécessaires pour la carte) → « Commit changes ».
-Au prochain lancement avec internet, l'app propose « Recharger ». Tes notes ne sont pas touchées.
+Pour copier tes vraies notes dans l'essai : Journal → Réglages → Sauvegarde, puis Chauffes Pro →
+Réglages → ouvrir le fichier.
